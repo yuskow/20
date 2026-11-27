@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akademik Takvim & Alışkanlık Takipçisi</title>
+<style>
+  :root {
+    --bg-main: #f0f7ff;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    
+    --blue-primary: #2563eb;
+    --blue-light: #dbeafe;
+    
+    --green-primary: #10b981;
+    --green-light: #d1fae5;
+    --green-dark: #047857;
+    
+    --orange-primary: #f59e0b;
+    --orange-light: #fef3c7;
+    --orange-dark: #b45309;
+
+    --gray-light: #f1f5f9;
+    --gray-border: #cbd5e1;
+
+    --purple-primary: #8b5cf6;
+    --purple-light: #ede9fe;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    padding-bottom: 60px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    background: var(--blue-primary); color: #fff;
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; justify-content: center; align-items: center;
+    font-size: 22px;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+  }
+  .header-left h1 { font-size: 20px; font-weight: 700; color: var(--blue-primary); }
+  .header-left p { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+  
+  .header-actions { display: flex; gap: 10px; }
+  
+  .btn-reset {
+    background: var(--bg-main);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+  .btn-reset:hover { background: var(--border); color: var(--text-main); }
+  
+  .btn-today {
+    background: var(--blue-primary);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+  }
+  .btn-today:hover { background: #1d4ed8; }
+
+  /* ANA KAPSAYICI */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* DÖNEM GEÇİŞ BANTLARI (Timeline) */
+  .period-banner {
+    background: var(--blue-primary);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    margin: 30px 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+  }
+  .period-banner.tatil { background: var(--green-primary); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2); }
+  .period-banner.final { background: #ef4444; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2); }
+  .period-banner.yaz { background: var(--orange-primary); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2); }
+  .period-banner:first-child { margin-top: 0; }
+
+  /* HAFTALAR (Takvim) */
+  .week-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    transition: all 0.3s ease;
+  }
+  
+  .week-container.is-current-week {
+    border-color: var(--blue-primary);
+    box-shadow: 0 0 0 3px var(--blue-light), 0 4px 15px rgba(37, 99, 235, 0.15);
+  }
+
+  .week-container:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+
+  .week-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-main);
+  }
+  .week-title-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .week-title { font-size: 17px; font-weight: 800; color: var(--text-main);}
+  .week-badge { background: var(--blue-light); color: var(--blue-primary); font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 700;}
+  
+  .week-inline-note {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 2px dashed var(--border);
+    padding: 6px 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-main);
+    transition: 0.2s;
+    outline: none;
+  }
+  .week-inline-note:focus { border-bottom-color: var(--blue-primary); background: rgba(255,255,255,0.5); }
+  .week-inline-note::placeholder { color: #94a3b8; font-style: italic; }
+
+  .week-earnings { background: var(--green-light); color: var(--green-dark); padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+
+  /* Günler */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 12px;
+    padding: 20px 24px 24px 24px;
+  }
+
+  .day-btn {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.15s ease;
+    min-height: 105px;
+    text-align: left;
+    position: relative;
+    font-family: inherit;
+  }
+  .day-btn:hover { border-color: var(--blue-primary); }
+  
+  .day-name { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+  .day-date { font-size: 20px; font-weight: 800; color: var(--text-main); }
+  
+  .day-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 14px;
+    margin-top: 2px;
+    min-height: 18px;
+  }
+
+  /* TAMAMLANDI ROZETİ */
+  .day-complete-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #047857;
+    background: #d1fae5;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    width: fit-content;
+  }
+
+  .day-status { font-size: 12px; font-weight: 700; margin-top: auto; }
+
+  /* Gün Detay Butonu (3 Nokta) */
+  .day-menu-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    font-weight: 900;
+    color: #94a3b8;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 4px;
+    border-radius: 4px;
+    transition: 0.2s;
+  }
+  .day-menu-btn:hover { background: rgba(0,0,0,0.05); color: var(--text-main); }
+  .day-menu-btn.has-note { color: var(--orange-primary); text-shadow: 0 0 5px rgba(245,158,11,0.4); }
+
+  /* GÜN MODLARI */
+  .day-btn.mode-off { background: var(--bg-main); border-color: var(--border); }
+  .day-btn.mode-off .day-status { color: var(--text-muted); }
+
+  .day-btn.mode-work { background: var(--green-light); border-color: var(--green-primary); }
+  .day-btn.mode-work .day-status { color: var(--green-dark); }
+  .day-btn.mode-work .day-name, .day-btn.mode-work .day-date { color: var(--green-dark); }
+  
+  .day-btn.mode-school { background: var(--orange-light); border-color: var(--orange-primary); }
+  .day-btn.mode-school .day-status { color: var(--orange-dark); }
+  .day-btn.mode-school .day-name, .day-btn.mode-school .day-date { color: var(--orange-dark); }
+
+  /* RENK SOLUKLAŞTIRMA */
+  .day-btn.faded-0 { opacity: 0.4; filter: grayscale(70%); }
+  .day-btn.faded-partial { opacity: 0.8; }
+
+  /* Modal (Gün Detay) */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.5);
+    display: none; justify-content: center; align-items: center;
+    z-index: 1000; backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: var(--bg-card);
+    padding: 24px;
+    border-radius: 16px;
+    width: 90%; max-width: 450px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column; gap: 16px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; color: var(--text-main); }
+  .modal-textarea {
+    width: 100%; padding: 12px; border: 2px solid var(--border);
+    border-radius: 10px; font-family: inherit; font-size: 14px;
+    min-height: 60px; resize: vertical; outline: none;
+  }
+  .modal-textarea:focus { border-color: var(--blue-primary); }
+  
+  .modal-checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    background: var(--bg-main);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: 0.2s;
+  }
+  .check-item:hover { background: var(--blue-light); border-color: var(--blue-primary); }
+  .check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--blue-primary);
+  }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;}
+  .btn-save { background: var(--blue-primary); color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn-cancel { background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+  /* Duyarlılık */
+  @media (max-width: 1200px) {
+    /* Dashboard kaldırıldığı için boş kaldı, gerek yok */
+  }
+  @media (max-width: 900px) {
+    
+  }
+  @media (max-width: 768px) {
+    .days-grid { grid-template-columns: repeat(4, 1fr); }
+    .week-header { flex-wrap: wrap; }
+    .week-inline-note { width: 100%; order: 3; margin-top: 8px; }
+    .modal-checks { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .header-left p { display: none; }
+    .days-grid { grid-template-columns: repeat(3, 1fr); }
+    .header-actions { flex-direction: column; width: 100%; margin-top: 12px; }
+    header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo-icon">📅</div>
+    <div>
+      <h1>Akademik Takvim & Alışkanlık</h1>
+      <p>30 Kasım 2026'dan İtibaren 9 Aylık Plan</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-today" onclick="scrollToToday()">📍 Bugüne Git</button>
+    <button class="btn-reset" onclick="resetAll()">↺ Sıfırla</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- TAKVİM BURAYA GELECEK -->
+  <div id="calendar"></div>
+</div>
+
+<!-- GÜN DETAY MODALI -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal-content">
+    <div class="modal-title" id="modal-title">Gün Detayı</div>
+    
+    <textarea class="modal-textarea" id="modal-input" placeholder="Bu güne özel notlarınızı buraya yazın..."></textarea>
+    
+    <div style="font-size:14px; font-weight:700; color:var(--text-muted); margin-top:8px;">Günün Aktiviteleri</div>
+    <div class="modal-checks">
+      <label class="check-item">
+        <input type="checkbox" id="check-spor">
+        🏋️ Spor
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="check-kiz">
+        ❤️ Kız Arkadaş
+      </label>
+    </div>
+
+    <div style="font-size:14px; font-weight:700; color:var(--text-muted); margin-top:8px;">Alışkanlıklar</div>
+    <div class="modal-checks">
+      <label class="check-item">
+        <input type="checkbox" id="check-kitap">
+        📚 Kitap Okumak
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="check-dis">
+        🦷 Diş Fırçalamak
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="check-nofap">
+        🛡️ Nofap
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="check-ingilizce">
+        🇬🇧 İngilizce Çalışmak
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">İptal</button>
+      <button class="btn-save" onclick="saveModalNote()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- BUGÜNÜN TARİHİNİ YAZDIR ---
+  const today = new Date();
+  const todayStr = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+  // --- AYARLAR ---
+  const START_DATE = new Date(2026, 10, 30); 
+  const WORK_PAY = 2500;
+  
+  const MODES = [
+    { cls: 'mode-off',    text: 'Mola' },
+    { cls: 'mode-work',   text: 'İş (+2500)' },
+    { cls: 'mode-school', text: 'Okul' }
+  ];
+  
+  const DAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+  function addCalendarDays(date, days) {
+    const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    result.setDate(result.getDate() + days);
+    return result;
+  }
+
+  function getWeekStart(index) {
+    return addCalendarDays(START_DATE, index * 7);
+  }
+  
+  function formatDateTR(date) {
+    return date.getDate() + ' ' + MONTHS_TR[date.getMonth()] + ' ' + date.getFullYear();
+  }
+
+  // --- PLAN VERİSİ OLUŞTURMA ---
+  const plan = [];
+  
+  function createDefaults(obj) {
+    const defs = {0:0, 1:0, 2:0, 3:0, 4:0, 5:0, 6:0};
+    for (let key in obj) {
+      if (obj.hasOwnProperty(key)) defs[key] = obj[key];
+    }
+    return defs;
+  }
+
+  function addWeek(startDate, periodName, weekNoInPeriod, note, defaultsObj, banner) {
+    plan.push({ 
+      start: startDate, 
+      periodName, 
+      weekNoInPeriod,
+      note, 
+      defaults: createDefaults(defaultsObj), 
+      banner 
+    });
+  }
+
+  // 1. Dönem
+  addWeek(getWeekStart(0), '1. Dönem', 10, 'Okula gidilmiyor.', {}, null);
+  addWeek(getWeekStart(1), '1. Dönem', 11, '', {}, null);
+  addWeek(getWeekStart(2), '1. Dönem', 12, 'İş Sağlığı dersi var.', {2: 2}, null);
+  addWeek(getWeekStart(3), '1. Dönem', 13, 'Ağ Cihazı, Mikro., Web Tasarım, İş Sağlığı.', {0: 2, 1: 2, 3: 2, 4: 2}, null);
+  addWeek(getWeekStart(4), '1. Dönem', 14, 'Finaller Haftası', {0:2, 1:2, 2:2, 3:2, 4:2}, { text: '🎯 FİNALLER', cls: 'final' });
+
+  // Tatil (Pazar hariç iş)
+  for (let i = 5; i < 8; i++) {
+    const banner = i === 5 ? { text: '🏖️ ARA TATİL', cls: 'tatil' } : null;
+    addWeek(getWeekStart(i), 'Tatil', i - 4, 'Sömestr Tatili', {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 0}, banner);
+  }
+
+  // 2. Dönem
+  let cursor2 = new Date(2027, 0, 25);
+  while (cursor2.getDay() !== 1) cursor2 = addCalendarDays(cursor2, 1);
+  const end2 = new Date(2027, 3, 30);
+  let weekCount2 = 1;
+  while (cursor2 <= end2) {
+    const banner = weekCount2 === 1 ? { text: '🚀 2. DÖNEM BAŞLIYOR', cls: '' } : null;
+    addWeek(new Date(cursor2), '2. Dönem', weekCount2, '2. Dönem Dersleri', {0:2, 1:2, 2:2, 3:2, 4:2}, banner);
+    weekCount2++;
+    cursor2 = addCalendarDays(cursor2, 7);
+  }
+
+  // Yaz Dönemi (Pazar hariç iş)
+  let cursor3 = new Date(2027, 4, 1);
+  while (cursor3.getDay() !== 1) cursor3 = addCalendarDays(cursor3, 1);
+  const end3 = new Date(2027, 7, 31);
+  let weekCount3 = 1;
+  while (cursor3 <= end3) {
+    const banner = weekCount3 === 1 ? { text: '☀️ YAZ DÖNEMİ BAŞLIYOR', cls: 'yaz' } : null;
+    addWeek(new Date(cursor3), 'Yaz Dönemi', weekCount3, 'Yaz Dönemi Çalışma', {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 0}, banner);
+    weekCount3++;
+    cursor3 = addCalendarDays(cursor3, 7);
+  }
+
+  const visiblePlan = plan;
+
+  // --- DURUM YÖNETİMİ (LOCAL STORAGE İLE KALICI HAFIZA) ---
+  let state = JSON.parse(safeStorageGet('calendar_state')) || {};
+  let weekNotes = JSON.parse(safeStorageGet('calendar_weekNotes')) || {}; 
+  let dayNotes = JSON.parse(safeStorageGet('calendar_dayNotes')) || {}; 
+  let dayTags = JSON.parse(safeStorageGet('calendar_dayTags')) || {}; 
+  let dayHabits = JSON.parse(safeStorageGet('calendar_dayHabits')) || {}; 
+  
+  function saveState() {
+    safeStorageSet('calendar_state', JSON.stringify(state));
+    safeStorageSet('calendar_weekNotes', JSON.stringify(weekNotes));
+    safeStorageSet('calendar_dayNotes', JSON.stringify(dayNotes));
+    safeStorageSet('calendar_dayTags', JSON.stringify(dayTags));
+    safeStorageSet('calendar_dayHabits', JSON.stringify(dayHabits));
+  }
+  
+  function getMode(w, d) {
+    const k = `${w}-${d}`;
+    if (state[k] !== undefined) return state[k];
+    return visiblePlan[w].defaults[d] !== undefined ? visiblePlan[w].defaults[d] : 0;
+  }
+  
+  function setMode(w, d, mode) {
+    state[`${w}-${d}`] = mode;
+    saveState();
+  }
+
+  window.resetAll = function() {
+    if(confirm("Tüm değişiklikler, notlar ve alışkanlıklar sıfırlanacak. Emin misiniz?")) {
+      state = {}; weekNotes = {}; dayNotes = {}; dayTags = {}; dayHabits = {};
+      safeStorageRemove('calendar_state');
+      safeStorageRemove('calendar_weekNotes');
+      safeStorageRemove('calendar_dayNotes');
+      safeStorageRemove('calendar_dayTags');
+      safeStorageRemove('calendar_dayHabits');
+      safeStorageRemove('quickNote');
+      renderCalendar();
+    }
+  }
+
+  // --- GÜVENLİ TARAYICI HAFIZASI ---
+  function safeStorageGet(key) {
+    try { return window.localStorage ? localStorage.getItem(key) : null; }
+    catch (err) { return null; }
+  }
+  function safeStorageSet(key, value) {
+    try { if (window.localStorage) localStorage.setItem(key, value); }
+    catch (err) { }
+  }
+  function safeStorageRemove(key) {
+    try { if (window.localStorage) localStorage.removeItem(key); }
+    catch (err) { }
+  }
+
+  // --- MODAL MANTIĞI ---
+  let activeWeek = null;
+  let activeDay = null;
+  const modal = document.getElementById('dayModal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalInput = document.getElementById('modal-input');
+  
+  const checkSpor = document.getElementById('check-spor');
+  const checkKiz = document.getElementById('check-kiz');
+  const checkKitap = document.getElementById('check-kitap');
+  const checkDis = document.getElementById('check-dis');
+  const checkNofap = document.getElementById('check-nofap');
+  const checkIngilizce = document.getElementById('check-ingilizce');
+
+  window.openModal = function(w, d, dateStr) {
+    activeWeek = w;
+    activeDay = d;
+    const k = `${w}-${d}`;
+    
+    modalTitle.innerText = dateStr + ' Detayı';
+    modalInput.value = dayNotes[k] || '';
+    
+    const tags = dayTags[k] || { spor: false, kiz: false };
+    checkSpor.checked = tags.spor;
+    checkKiz.checked = tags.kiz;
+    
+    const habits = dayHabits[k] || { kitap: false, dis: false, nofap: false, ingilizce: false };
+    checkKitap.checked = habits.kitap;
+    checkDis.checked = habits.dis;
+    checkNofap.checked = habits.nofap;
+    checkIngilizce.checked = habits.ingilizce;
+
+    modal.classList.add('open');
+    modalInput.focus();
+  }
+
+  window.closeModal = function() {
+    modal.classList.remove('open');
+    activeWeek = null;
+    activeDay = null;
+  }
+
+  window.saveModalNote = function() {
+    if (activeWeek !== null && activeDay !== null) {
+      const k = `${activeWeek}-${activeDay}`;
+      
+      const val = modalInput.value.trim();
+      if (val) dayNotes[k] = val;
+      else delete dayNotes[k];
+
+      if (checkSpor.checked || checkKiz.checked) {
+        dayTags[k] = { spor: checkSpor.checked, kiz: checkKiz.checked };
+      } else {
+        delete dayTags[k];
+      }
+
+      if (checkKitap.checked || checkDis.checked || checkNofap.checked || checkIngilizce.checked) {
+        dayHabits[k] = { 
+          kitap: checkKitap.checked, 
+          dis: checkDis.checked, 
+          nofap: checkNofap.checked, 
+          ingilizce: checkIngilizce.checked 
+        };
+      } else {
+        delete dayHabits[k];
+      }
+
+      closeModal();
+      saveState();
+      renderCalendar();
+    }
+  }
+
+  // --- BUGÜNE GİT (SCROLL) ---
+  window.scrollToToday = function() {
+    const todayWeek = document.querySelector('.week-container.is-current-week');
+    if (todayWeek) {
+      todayWeek.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      alert('Bugünün bulunduğu hafta takvimde yok (Tarih aralık dışında olabilir).');
+    }
+  }
+
+  // --- ÇİZİM (RENDER) ---
+  const calendarEl = document.getElementById('calendar');
+
+  function renderCalendar() {
+    calendarEl.innerHTML = '';
+
+    visiblePlan.forEach((week, wIndex) => {
+      const weekStart = week.start;
+      const weekEnd = addCalendarDays(weekStart, 6);
+      
+      let weekMoney = 0;
+      let isCurrentWeek = false;
+
+      for(let d=0; d<7; d++) {
+        const cd = addCalendarDays(weekStart, d);
+        const cdStr = cd.getFullYear() + '-' + String(cd.getMonth()+1).padStart(2,'0') + '-' + String(cd.getDate()).padStart(2,'0');
+        if (cdStr === todayStr) { isCurrentWeek = true; break; }
+      }
+
+      if (week.banner) {
+        const bannerDiv = document.createElement('div');
+        bannerDiv.className = `period-banner ${week.banner.cls}`;
+        bannerDiv.innerHTML = week.banner.text;
+        calendarEl.appendChild(bannerDiv);
+      }
+
+      const weekDiv = document.createElement('div');
+      weekDiv.className = `week-container ${isCurrentWeek ? 'is-current-week' : ''}`;
+
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'week-header';
+      
+      const currentWeekNote = weekNotes[wIndex] !== undefined ? weekNotes[wIndex] : week.note;
+
+      headerDiv.innerHTML = `
+        <div class="week-title-wrapper">
+          <div class="week-title">${week.periodName} - ${week.weekNoInPeriod}. Hafta</div>
+          <div class="week-badge">${formatDateTR(weekStart)} - ${formatDateTR(weekEnd)}</div>
+        </div>
+        <input type="text" class="week-inline-note" data-week="${wIndex}" value="${currentWeekNote}" placeholder="Haftaya kısa bir not ekle..." />
+        <div class="week-earnings" id="week-money-${wIndex}">0 TL</div>
+      `;
+      weekDiv.appendChild(headerDiv);
+
+      const daysGrid = document.createElement('div');
+      daysGrid.className = 'days-grid';
+
+      for (let d = 0; d < 7; d++) {
+        const date = addCalendarDays(weekStart, d);
+        const currentMode = getMode(wIndex, d);
+        
+        if (currentMode === 1) {
+          weekMoney += WORK_PAY;
+        }
+
+        const k = `${wIndex}-${d}`;
+        const hasNote = dayNotes[k] !== undefined;
+        const tags = dayTags[k] || { spor: false, kiz: false };
+        
+        let fadeClass = '';
+        let isFullComplete = false;
+
+        if (dayHabits[k]) {
+          const habits = dayHabits[k];
+          const habitCount = (habits.kitap?1:0) + (habits.dis?1:0) + (habits.nofap?1:0) + (habits.ingilizce?1:0);
+          
+          if (habitCount === 0) fadeClass = 'faded-0';
+          else if (habitCount > 0 && habitCount < 4) fadeClass = 'faded-partial';
+          else if (habitCount === 4) isFullComplete = true;
+        }
+
+        let iconsHTML = '';
+        if (tags.spor) iconsHTML += '🏋️';
+        if (tags.kiz) iconsHTML += '❤️';
+
+        const hasAnything = hasNote || tags.spor || tags.kiz || dayHabits[k];
+
+        const btn = document.createElement('div');
+        btn.className = `day-btn ${MODES[currentMode].cls} ${fadeClass}`;
+        btn.setAttribute('role', 'button');
+        btn.setAttribute('tabindex', '0');
+        btn.setAttribute('aria-label', `${formatDateTR(date)}: ${MODES[currentMode].text}`);
+        
+        let badgeHTML = isFullComplete ? `<div class="day-complete-badge">✔️ Tam</div>` : '';
+
+        btn.innerHTML = `
+          <button class="day-menu-btn ${hasAnything ? 'has-note' : ''}" onclick="event.stopPropagation(); openModal(${wIndex}, ${d}, '${formatDateTR(date)}')">⋮</button>
+          <div class="day-name">${DAY_SHORT[d]}</div>
+          <div class="day-date">${date.getDate()}</div>
+          <div class="day-icons">${iconsHTML}</div>
+          ${badgeHTML}
+          <div class="day-status">${MODES[currentMode].text}</div>
+        `;
+
+        btn.addEventListener('click', (e) => {
+          if (e.target.classList.contains('day-menu-btn')) return;
+          
+          const nextMode = (getMode(wIndex, d) + 1) % 3;
+          setMode(wIndex, d, nextMode);
+          renderCalendar();
+        });
+
+        daysGrid.appendChild(btn);
+      }
+
+      weekDiv.appendChild(daysGrid);
+      calendarEl.appendChild(weekDiv);
+
+      const wmEl = document.getElementById(`week-money-${wIndex}`);
+      if (wmEl) wmEl.textContent = weekMoney.toLocaleString('tr-TR') + ' TL';
+    });
+
+    document.querySelectorAll('.week-inline-note').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const wIndex = e.target.getAttribute('data-week');
+        weekNotes[wIndex] = e.target.value;
+        saveState();
+      });
+    });
+  }
+
+  renderCalendar();
+</script>
+</body>
+</html>
